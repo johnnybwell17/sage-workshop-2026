@@ -1,0 +1,13 @@
+name: "sage-workshop-app-one"
+version: "0.1.0"
+description: "just goofing around"
+keywords: ""
+authors: "johnnybwell"
+collaborators: ""
+funding: ""
+license: ""
+homepage: ""
+source:
+  architectures:
+    - "linux/amd64"
+    - "linux/arm64"
