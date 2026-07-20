@@ -1,30 +1,32 @@
-from waggle.plugin import Plugin
-from waggle.data.vision import Camera
+import cv2
 import numpy as np
 
+from waggle.plugin import Plugin
 
-def compute_mean_color(image):
-    return np.mean(image, (0, 1)).astype(float)
+
+def compute_mean_rgb(image):
+    return np.mean(image, axis=(0, 1)).astype(float)
 
 
 def main():
-    input = "example.jpg"
+    # OpenCV loads images in BGR order
+    image_bgr = cv2.imread("example.jpg")
 
-    with Plugin() as plugin, Camera(input) as camera:
-        snapshot = camera.snapshot()
+    if image_bgr is None:
+        raise FileNotFoundError("Could not open example.jpg")
 
-        # compute mean color
-        mean_color = compute_mean_color(snapshot.data)
+    # Convert BGR to true RGB order
+    image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
+    mean_rgb = compute_mean_rgb(image_rgb)
 
-        # print mean color
-        print(mean_color)
+    print(f"Mean red:   {mean_rgb[0]:.2f}")
+    print(f"Mean green: {mean_rgb[1]:.2f}")
+    print(f"Mean blue:  {mean_rgb[2]:.2f}")
 
-        # publish color
-        plugin.publish("color.mean.r", mean_color[0], timestamp=snapshot.timestamp)
-        plugin.publish("color.mean.g", mean_color[1], timestamp=snapshot.timestamp)
-        plugin.publish("color.mean.b", mean_color[2], timestamp=snapshot.timestamp)
-
-
+    with Plugin() as plugin:
+        plugin.publish("color.mean.r", float(mean_rgb[0]))
+        plugin.publish("color.mean.g", float(mean_rgb[1]))
+        plugin.publish("color.mean.b", float(mean_rgb[2]))
 
 
 if __name__ == "__main__":
